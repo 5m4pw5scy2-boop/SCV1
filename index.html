@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SCV Laddstationer</title>
+<meta name="description" content="Hyr en laddad powerbank i baren. Prototyp för SCV, Smart Charging Vending, Göteborg.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="demo-bar"><strong>Prototyp.</strong> Idén är i uppbyggnadsstadiet. Barerna på kartan är påhittade exempel.</div>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top" data-go="gaster">
+      <svg class="brand-mark" viewBox="0 0 30 30" aria-hidden="true">
+        <rect x="1" y="1" width="28" height="28" rx="8" class="art-device"/>
+        <rect x="8" y="6.5" width="14" height="7" rx="2" class="art-bank"/>
+        <rect x="8" y="16.5" width="14" height="7" rx="2" class="art-slot-line"/>
+      </svg>
+      <span>SCV</span>
+      <small>Smart Charging Vending</small>
+    </a>
+    <nav class="view-switch" aria-label="Välj sida">
+      <button type="button" data-view="gaster" aria-pressed="true">För gäster</button>
+      <button type="button" data-view="barer" aria-pressed="false">För barer</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- =================== GÄSTER =================== -->
+<div class="view" data-panel="gaster">
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="eyebrow">Göteborg · Powerbanks att hyra</p>
+        <h1>Mobilen på 4&nbsp;%? <em>Stanna kvar.</em></h1>
+        <p class="lead">Hyr en laddad powerbank direkt i baren. Ladda vid bordet, eller ta den med dig och lämna tillbaka på valfri SCV-station.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#karta">Hitta en station</a>
+          <a class="btn btn-ghost" href="#sa-funkar-det">Så funkar det</a>
+        </div>
+        <ul class="hero-facts">
+          <li>40 kr per lån</li>
+          <li>Ingen app behövs</li>
+          <li>Kablar för USB-C och Lightning</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <svg class="station-art" viewBox="0 0 380 440" role="img" aria-label="Illustration av en SCV-station med åtta powerbanks på en bardisk">
+          <defs>
+            <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+              <stop offset="0" style="stop-color: var(--amber); stop-opacity: 0.35"/>
+              <stop offset="1" style="stop-color: var(--amber); stop-opacity: 0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="200" cy="210" rx="190" ry="200" fill="url(#glow)"/>
+          <rect x="110" y="40" width="180" height="370" rx="22" class="art-device"/>
+          <rect x="110" y="40" width="180" height="370" rx="22" class="art-edge"/>
+          <rect x="126" y="58" width="148" height="100" rx="10" class="art-screen"/>
+          <g id="qr" transform="translate(136 68)"></g>
+          <text x="226" y="84" class="art-mono">SKANNA</text>
+          <text x="226" y="97" class="art-mono">&amp; LADDA</text>
+          <text x="225" y="134" class="art-price">40 kr</text>
+          <g id="slots"></g>
+          <text x="200" y="396" text-anchor="middle" class="art-brand">SCV · GBG-01</text>
+          <rect x="0" y="410" width="380" height="8" rx="4" class="art-counter"/>
+          <rect x="8" y="418" width="364" height="22" class="art-counter-front"/>
+          <g class="art-glass" transform="translate(312 344)">
+            <path d="M0 0 h44 l-5 64 h-34 z" class="art-glass-body"/>
+            <path d="M3 26 h38 l-3.2 36 h-31.6 z" class="art-glass-drink"/>
+          </g>
+        </svg>
+
+        <div class="unlock-card" aria-live="polite">
+          <div class="row">
+            <span class="status-dot">Powerbank #4 upplåst</span>
+          </div>
+          <div class="row">
+            <span class="label">Din mobil</span>
+            <span class="pct"><span id="hero-pct">6</span> %</span>
+          </div>
+          <div class="batt"><span id="hero-batt"></span></div>
+          <span class="label">Lämna på valfri station i Göteborg</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="karta">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Karta</p>
+        <h2>Hitta en station nära dig</h2>
+        <p>Kartan visar barer med en SCV-station och hur många powerbanks som finns lediga. Tryck på en station för öppettider och vägbeskrivning.</p>
+      </div>
+
+      <div class="map-shell">
+        <div class="map" id="map" aria-label="Karta över centrala Göteborg med SCV-stationer">
+          <svg id="map-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+          <div class="map-overlay" id="map-overlay"></div>
+          <span class="map-note">Förenklad karta · demo</span>
+          <div class="map-controls">
+            <button type="button" id="zoom-in" aria-label="Zooma in">+</button>
+            <button type="button" id="zoom-out" aria-label="Zooma ut">−</button>
+            <button type="button" id="locate" aria-label="Visa min plats">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+            </button>
+          </div>
+          <div class="map-legend" aria-hidden="true">
+            <span><i style="background: var(--ok)"></i>3+ lediga</span>
+            <span><i style="background: var(--low)"></i>1–2 lediga</span>
+            <span><i style="background: var(--empty)"></i>Tom</span>
+            <span><i style="background: var(--closed)"></i>Stängt</span>
+          </div>
+          <div class="toast" id="toast" role="status" hidden></div>
+        </div>
+
+        <aside class="panel" aria-label="Stationer">
+          <div class="panel-top">
+            <div class="chips" role="group" aria-label="Filter">
+              <button type="button" class="chip" id="f-open" aria-pressed="false">Öppet nu</button>
+              <button type="button" class="chip" id="f-avail" aria-pressed="false">Har lediga powerbanks</button>
+            </div>
+            <div class="clock" role="group" aria-label="Visa läget vid en viss tid">
+              <span class="small muted">Visa läget:</span>
+              <button type="button" class="chip chip-sm" data-clock="demo" aria-pressed="true">Fredag 22:00</button>
+              <button type="button" class="chip chip-sm" data-clock="now" aria-pressed="false">Just nu</button>
+            </div>
+            <span class="count" id="count"></span>
+          </div>
+          <div class="detail" id="detail" hidden></div>
+          <ul class="list" id="list"></ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="sa-funkar-det">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Så funkar det</p>
+        <h2>Tre steg, ungefär en halv minut</h2>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="n">Steg 1</span>
+          <h3>Skanna QR-koden</h3>
+          <p>Rikta mobilkameran mot koden på stationen. Betala 40 kr med kort, Apple Pay eller Google Pay. Ingen app att ladda ner.</p>
+        </li>
+        <li>
+          <span class="n">Steg 2</span>
+          <h3>Ta powerbanken som lyser</h3>
+          <p>Den har inbyggda kablar för USB-C och Lightning. Ladda vid bordet eller stoppa den i fickan.</p>
+        </li>
+        <li>
+          <span class="n">Steg 3</span>
+          <h3>Lämna på valfri station</h3>
+          <p>Skjut in den i en ledig plats på vilken SCV-station som helst. Lånet avslutas direkt och du får ett kvitto.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="pris">
+    <div class="wrap price-grid">
+      <div class="price-card">
+        <p class="eyebrow" style="color: var(--amber)">Pris</p>
+        <p class="amount">40 kr<small>per lån</small></p>
+        <ul>
+          <li>Gäller i upp till 24 timmar</li>
+          <li>Lämna på valfri station i Göteborg</li>
+          <li>Kvitto direkt i mobilen</li>
+        </ul>
+        <p class="fine">Efter 24 timmar: 20 kr per påbörjat dygn. Har du inte lämnat tillbaka efter 7 dygn debiteras totalt 299 kr och powerbanken är din.</p>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>Behöver jag ladda ner en app?</summary>
+          <p>Nej. Du skannar QR-koden med kameran och betalar i webbläsaren. Kartan här på sidan visar var stationerna finns.</p>
+        </details>
+        <details>
+          <summary>Fungerar det med min mobil?</summary>
+          <p>Powerbanken har inbyggda kablar för USB-C och Lightning, så den fungerar med i stort sett alla iPhone- och Android-telefoner.</p>
+        </details>
+        <details>
+          <summary>Måste jag lämna tillbaka den i samma bar?</summary>
+          <p>Nej. Du kan lämna den på vilken SCV-station som helst, till exempel i en bar närmare hemmet.</p>
+        </details>
+        <details>
+          <summary>Vad händer om stationen är full när jag ska lämna?</summary>
+          <p>Kartan visar hur många platser som är lediga. Är stationen full väljer du en annan i närheten. Lånet pausas inte, men du har 24 timmar på dig.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- =================== BARER =================== -->
+<div class="view" data-panel="barer" hidden>
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="eyebrow">För barer och restauranger i Göteborg</p>
+        <h1>Gäster med laddad mobil <em>stannar kvar.</em></h1>
+        <p class="lead">Vi ställer en laddstation med åtta powerbanks hos er. Ni betalar ingenting, vi sköter allt, och ni får 25 % av hyrintäkterna.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#kalkyl">Räkna på er bar</a>
+          <a class="btn btn-ghost" href="#boka">Boka 15 minuter</a>
+        </div>
+      </div>
+      <div class="deal">
+        <div><b>0 kr</b><span>för station, installation och service</span></div>
+        <div><b>25 %</b><span>av hyrintäkterna till er, varje månad</span></div>
+        <div><b>8</b><span>powerbanks per station</span></div>
+        <div><b>1</b><span>vanligt eluttag är allt som behövs</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="kvallen">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Problemet</p>
+        <h2>En vanlig fredag, kvart i elva</h2>
+        <p>Mobilen är biljett, plånbok och taxi hem. När den dör går gästen, ofta tillsammans med sitt sällskap.</p>
+      </div>
+      <div class="evening">
+        <article>
+          <h3>Utan laddstation</h3>
+          <ol>
+            <li><span class="t">22:40</span><p>Mobilen är på 6 %. Någon frågar personalen om en laddare. Det finns ingen ledig.</p></li>
+            <li><span class="t">22:48</span><p>”Jag måste kunna Swisha och ta mig hem.” Hon tar på sig jackan.</p></li>
+            <li><span class="t">22:55</span><p>Sällskapet följer med. Notan stängs.</p></li>
+            <li><span class="t">22:56</span><p class="end">Fyra gäster färre resten av kvällen.</p></li>
+          </ol>
+        </article>
+        <article class="with">
+          <h3>Med en SCV-station</h3>
+          <ol>
+            <li><span class="t">22:40</span><p>Mobilen är på 6 %. Hon skannar QR-koden vid baren och betalar 40 kr.</p></li>
+            <li><span class="t">22:41</span><p>Powerbanken laddar i handväskan. Personalen behöver inte göra något.</p></li>
+            <li><span class="t">23:30</span><p>Sällskapet beställer en runda till.</p></li>
+            <li><span class="t">00:20</span><p class="end">Hon lämnar powerbanken på en station på vägen hem.</p></li>
+          </ol>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="studier">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Varför det fungerar</p>
+        <h2>Låg batterinivå styr hur länge folk stannar</h2>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <span class="value">9 av 10</span>
+          <p>kände panik när batteriet sjönk under 20 %, enligt en LG-enkät med 2 000 smartphoneanvändare i USA.<sup><a href="#kalla-1">[1]</a></sup></p>
+        </div>
+        <div class="stat">
+          <span class="value">55 %</span>
+          <p>beskriver en urladdad mobil som ett ”mardrömsscenario”, enligt en enkät från HMD Global med 2 000 användare.<sup><a href="#kalla-2">[2]</a></sup></p>
+        </div>
+        <div class="stat">
+          <span class="value">+115 %</span>
+          <p>längre tid i butiken för kunder som fick ladda mobilen, och 29 % högre köpsumma, enligt en GfK-studie för ChargeItSpot.<sup><a href="#kalla-3">[3]</a></sup></p>
+        </div>
+      </div>
+      <p class="caveat">Siffrorna kommer från USA och från detaljhandel, inte från svenska barer. Därför mäter vi uppehållstid och antal lån hos de första barerna och delar resultatet med er.</p>
+    </div>
+  </section>
+
+  <section class="block" id="kalkyl">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Kalkyl</p>
+        <h2>Räkna på er bar</h2>
+        <p>Dra i reglagen. Hyrintäkten bygger på 40 kr per lån och er andel på 25 %. Extraförsäljningen är ett antagande som ni själva kan justera.</p>
+      </div>
+      <div class="calc">
+        <form class="calc-inputs" id="calc" onsubmit="return false">
+          <div class="field">
+            <div class="field-top"><label for="c-rentals">Lån per dag</label><output id="o-rentals" for="c-rentals"></output></div>
+            <input type="range" id="c-rentals" min="1" max="12" step="1" value="4">
+            <span class="hint">Vår uppskattning: 2–3 en vanlig dag, 5–8 en bra dag.</span>
+          </div>
+          <div class="field">
+            <div class="field-top"><label for="c-days">Öppna dagar per månad</label><output id="o-days" for="c-days"></output></div>
+            <input type="range" id="c-days" min="4" max="31" step="1" value="26">
+          </div>
+          <div class="field">
+            <div class="field-top"><label for="c-extra">Låntagare som köper något extra</label><output id="o-extra" for="c-extra"></output></div>
+            <input type="range" id="c-extra" min="0" max="100" step="10" value="50">
+            <span class="hint">Antagande: gästen stannar längre och beställer en dryck till.</span>
+          </div>
+          <div class="field">
+            <div class="field-top"><label for="c-ticket">Snittpris per extra köp</label><output id="o-ticket" for="c-ticket"></output></div>
+            <input type="range" id="c-ticket" min="40" max="200" step="5" value="95">
+            <span class="hint">Till exempel en öl eller ett glas vin.</span>
+          </div>
+        </form>
+
+        <div class="receipt" aria-live="polite">
+          <header>
+            <b>SCV · MÅNADSKVITTO</b>
+            <span>Exempelberäkning för er bar</span>
+          </header>
+          <dl>
+            <div class="line"><dt>Lån per månad</dt><span class="dots"></span><dd id="r-count"></dd></div>
+            <div class="line"><dt>Hyrintäkt totalt</dt><span class="dots"></span><dd id="r-gross"></dd></div>
+            <div class="line"><dt>Er andel, 25 %</dt><span class="dots"></span><dd id="r-share"></dd></div>
+            <div class="line"><dt>Extra försäljning</dt><span class="dots"></span><dd id="r-extra"></dd></div>
+            <p class="sub" id="r-extra-sub"></p>
+            <div class="line"><dt>Er kostnad</dt><span class="dots"></span><dd>0 kr</dd></div>
+            <div class="line total"><dt>Mer i kassan / mån</dt><span class="dots"></span><dd id="r-total"></dd></div>
+            <div class="line year"><dt>Per år</dt><span class="dots"></span><dd id="r-year"></dd></div>
+          </dl>
+          <footer>Extra försäljning är omsättning, inte vinst.</footer>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="ingar">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Det här ingår</p>
+        <h2>Ni ställer fram ett eluttag. Resten sköter vi.</h2>
+      </div>
+      <ul class="includes">
+        <li>
+          <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="18" height="30" rx="4"/><rect x="13" y="8" width="10" height="6" rx="1.5"/><path d="M13 19h10M13 24h10M13 29h10"/></svg>
+          <h3>Station och 8 powerbanks</h3>
+          <p>Vi äger utrustningen. Den står på baren eller vid garderoben och tar ungefär lika stor plats som en mindre kaffemaskin.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 6a7 7 0 0 0-8.6 8.6L5 23l3 3 3 3 8.4-8.4A7 7 0 0 0 28 12l-4.5 4.5-4-4L24 8a7 7 0 0 0-2-2z"/></svg>
+          <h3>Installation och service</h3>
+          <p>Vi installerar, byter trasiga powerbanks och fyller på om stationen blir tom. Personalen behöver inte göra något.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M18 33s10-9.2 10-17a10 10 0 0 0-20 0c0 7.8 10 17 10 17z"/><circle cx="18" cy="16" r="3.5"/></svg>
+          <h3>Er bar på kartan</h3>
+          <p>Gäster som letar efter laddning hittar till er via kartan på SCV:s webbplats.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 3h20v30l-4-3-3 3-3-3-3 3-3-3-4 3z"/><path d="M13 11h10M13 16h10M13 21h6"/></svg>
+          <h3>Rapport och utbetalning</h3>
+          <p>Varje månad får ni antal lån, intäkter och er andel på 25 %, utbetalt till ert konto.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="7" y="16" width="22" height="16" rx="3"/><path d="M12 16v-5a6 6 0 0 1 11.6-2.2"/></svg>
+          <h3>Ingen bindningstid</h3>
+          <p>Vill ni inte ha kvar stationen hämtar vi den. Inga avgifter.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 3l12 5v9c0 8-5.5 13.5-12 16-6.5-2.5-12-8-12-16V8z"/><path d="M13 18l4 4 7-8"/></svg>
+          <h3>Vi tar risken</h3>
+          <p>Lämnas en powerbank inte tillbaka debiteras gästen automatiskt. Ni står aldrig för förlusten.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="boka">
+    <div class="wrap contact">
+      <div>
+        <div class="section-head">
+          <p class="eyebrow">Kom igång</p>
+          <h2>Boka 15 minuter</h2>
+          <p>Vi kommer förbi när det passar er, gärna innan ni öppnar.</p>
+        </div>
+        <ol class="process">
+          <li><span class="n">1</span><div><h3>Vi ses i baren</h3><p>Vi tittar på var stationen syns bäst och var det finns ett eluttag.</p></div></li>
+          <li><span class="n">2</span><div><h3>Vi installerar</h3><p>Så fort stationen är levererad ställer vi in den och laddar alla powerbanks.</p></div></li>
+          <li><span class="n">3</span><div><h3>Ni får betalt</h3><p>Månadsrapport och utbetalning av er andel. Ni syns på kartan från dag ett.</p></div></li>
+        </ol>
+      </div>
+      <form class="form" id="lead-form" novalidate>
+        <label>Barens namn<input id="l-bar" name="bar" autocomplete="organization" placeholder="t.ex. Kanalbaren"></label>
+        <label>Kontaktperson<input id="l-name" name="name" autocomplete="name" placeholder="Förnamn Efternamn"></label>
+        <label>Telefon eller e-post<input id="l-contact" name="contact" autocomplete="email" placeholder="070-123 45 67"></label>
+        <label>Område
+          <select id="l-area" name="area">
+            <option>Inom Vallgraven</option>
+            <option>Avenyn och Vasastan</option>
+            <option>Haga och Linné</option>
+            <option>Järntorget och Masthugget</option>
+            <option>Majorna</option>
+            <option>Hisingen</option>
+            <option>Annat område</option>
+          </select>
+        </label>
+        <label class="full">Meddelande (valfritt)<textarea id="l-msg" name="msg" placeholder="När passar det att vi kommer förbi?"></textarea></label>
+        <p class="form-err" id="lead-err" hidden></p>
+        <div class="full"><button class="btn btn-primary" type="submit">Skicka förfrågan</button></div>
+        <p class="form-msg" id="lead-ok" role="status" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="block" id="fragor">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Frågor från barer</p>
+        <h2>Vanliga frågor</h2>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>Vad kostar det för oss?</summary>
+          <p>Ingenting. Vi står för station, powerbanks, installation, service och betalningar. Ni får 25 % av hyrintäkterna.</p>
+        </details>
+        <details>
+          <summary>Vad behöver personalen göra?</summary>
+          <p>Inget. Gästerna lånar och lämnar själva via QR-koden. Om en gäst frågar efter en laddare kan personalen peka på stationen.</p>
+        </details>
+        <details>
+          <summary>Vad händer om en powerbank försvinner?</summary>
+          <p>Gästen debiteras automatiskt om den inte lämnas tillbaka inom 7 dygn. Ni står aldrig för förlusten.</p>
+        </details>
+        <details>
+          <summary>Kan vi säga upp avtalet?</summary>
+          <p>Ja, när som helst. Vi hämtar stationen inom en vecka.</p>
+        </details>
+      </div>
+
+      <h3 style="margin-top: 48px; margin-bottom: 12px">Källor</h3>
+      <ol class="sources">
+        <li id="kalla-1">LG-enkät 2016 med 2 000 smartphoneanvändare i USA, citerad i Chen m.fl., <em>Quantifying Low-Battery Anxiety of Mobile Users and Its Impacts on Video Watching Behavior</em>, arXiv 2020. <a href="https://arxiv.org/abs/2004.07662" target="_blank" rel="noopener">arxiv.org/abs/2004.07662</a></li>
+        <li id="kalla-2">HMD Global-enkät med 2 000 smartphoneanvändare, rapporterad av KTVU/Fox. <a href="https://ktvu.com/news/more-than-half-of-smartphone-users-say-a-dead-battery-is-a-nightmare-scenario" target="_blank" rel="noopener">ktvu.com</a></li>
+        <li id="kalla-3">GfK-studie för ChargeItSpot (detaljhandel, USA), rapporterad av Sixteen:Nine 2016 och Wharton Magazine. <a href="https://www.sixteen-nine.net/?p=11949" target="_blank" rel="noopener">sixteen-nine.net</a>, <a href="https://magazine.wharton.upenn.edu/digital/chargeitspot-the-next-indispensable-retail-service/" target="_blank" rel="noopener">magazine.wharton.upenn.edu</a></li>
+      </ol>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>SCV · Smart Charging Vending · Göteborg</span>
+    <span>Prototyp, oktober 2026. Platser, villkor och siffror i kalkylen är exempel.</span>
+  </div>
+</footer>
+
+<script src="assets/stations.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
