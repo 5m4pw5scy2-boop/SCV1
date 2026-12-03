@@ -11,7 +11,9 @@ export const supabaseEnabled = Boolean(URL_BASE && ANON_KEY);
 function headers(): HeadersInit {
   return {
     apikey: ANON_KEY!,
-    Authorization: `Bearer ${ANON_KEY}`,
+    // Den äldre anon-nyckeln är en JWT och skickas även som Bearer. Den nyare
+    // publishable-nyckeln (sb_publishable_…) är ingen JWT och räcker i apikey.
+    ...(ANON_KEY!.startsWith('eyJ') ? { Authorization: `Bearer ${ANON_KEY}` } : {}),
     'Content-Type': 'application/json',
   };
 }
