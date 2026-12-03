@@ -1,11 +1,12 @@
 {
-  "name": "overlev",
+  "name": "fermi",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "artefakt": "tsx scripts/artefakt.ts",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

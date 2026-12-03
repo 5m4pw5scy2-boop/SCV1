@@ -7,6 +7,9 @@ interface Props {
   onExpire: () => void;
 }
 
+/** Sekunder kvar när stapeln blir röd och börjar blinka. */
+const URGENT = 3;
+
 /** Nedräkningsstapel. Anropar onExpire en gång när tiden är slut. */
 export function TimerBar({ deadline, onExpire }: Props) {
   const reduce = useReducedMotion();
@@ -15,7 +18,7 @@ export function TimerBar({ deadline, onExpire }: Props) {
 
   useEffect(() => {
     const tick = () => setNow(Date.now());
-    const id = window.setInterval(tick, reduce ? 1000 : 100);
+    const id = window.setInterval(tick, reduce ? 1000 : 50);
     return () => window.clearInterval(id);
   }, [reduce]);
 
@@ -25,14 +28,15 @@ export function TimerBar({ deadline, onExpire }: Props) {
   }, [remaining, onExpire]);
 
   // Faller igenom till 0 direkt om sidan laddas om efter att tiden gått ut.
-  const fraction = remaining / total;
+  const fraction = Math.min(1, remaining / total);
   const seconds = Math.ceil(remaining / 1000);
-  const urgent = seconds <= 5;
+  const urgent = seconds <= URGENT;
+  const color = urgent ? 'var(--color-hurt)' : 'var(--color-accent)';
 
   return (
     <div className="flex items-center gap-3">
       <div
-        className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-course-soft"
+        className="relative h-1.5 flex-1 rounded-full bg-white/[0.08]"
         role="progressbar"
         aria-label="Tid kvar"
         aria-valuemin={0}
@@ -43,12 +47,16 @@ export function TimerBar({ deadline, onExpire }: Props) {
           className="absolute inset-y-0 left-0 rounded-full"
           style={{
             width: `${fraction * 100}%`,
-            background: urgent ? 'var(--color-danger)' : 'var(--color-course)',
-            transition: reduce ? 'none' : 'width 100ms linear',
+            background: color,
+            boxShadow: `0 0 12px ${color}`,
+            transition: reduce ? 'none' : 'width 50ms linear, background-color 300ms',
           }}
         />
       </div>
-      <span className={`num-wide w-[3ch] text-right text-lg ${urgent ? 'text-danger' : 'text-course'}`} aria-live={seconds <= 3 ? 'polite' : 'off'}>
+      <span
+        className={`num-wide w-[2.2ch] text-right text-xl ${urgent ? 'text-hurt motion-safe:animate-urgent' : 'text-star'}`}
+        aria-live={seconds <= URGENT ? 'polite' : 'off'}
+      >
         {seconds}
       </span>
     </div>

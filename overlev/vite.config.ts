@@ -8,7 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
  */
 function adminApi(): Plugin {
   return {
-    name: 'overlev-admin-api',
+    name: 'fermi-admin-api',
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use('/admin-api', async (req, res) => {

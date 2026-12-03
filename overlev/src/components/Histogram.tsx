@@ -78,31 +78,31 @@ export function Histogram({ counts, score, simulated }: Props) {
       >
         <defs>
           <pattern id={`hatch-${id}`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="5" height="5" fill="var(--color-contour-soft)" />
-            <line x1="0" y1="0" x2="0" y2="5" stroke="var(--color-contour)" strokeWidth="1.6" />
+            <rect width="5" height="5" fill="#141a2b" />
+            <line x1="0" y1="0" x2="0" y2="5" stroke="#3a4462" strokeWidth="1.6" />
           </pattern>
         </defs>
 
         {/* Baslinje */}
-        <line x1={PAD.left} x2={W - PAD.right} y1={baseline + 0.5} y2={baseline + 0.5} stroke="var(--color-contour-soft)" strokeWidth="1" />
+        <line x1={PAD.left} x2={W - PAD.right} y1={baseline + 0.5} y2={baseline + 0.5} stroke="rgb(238 242 255 / 0.15)" strokeWidth="1" />
 
         {counts.slice(0, columns).map((c, i) => (
           <path
             key={i}
             d={bar(i, c)}
-            fill={i === score ? 'var(--color-course)' : simulated ? `url(#hatch-${id})` : 'var(--color-contour)'}
+            fill={i === score ? 'var(--color-accent)' : simulated ? `url(#hatch-${id})` : '#2e3754'}
             opacity={shown !== null && shown !== i ? 0.45 : 1}
           />
         ))}
 
         {/* Du är här */}
         <g aria-hidden="true">
-          <line x1={youX} x2={youX} y1={PAD.top - 8} y2={Math.max(PAD.top - 6, youTop - 4)} stroke="var(--color-course)" strokeWidth="1.5" />
+          <line x1={youX} x2={youX} y1={PAD.top - 8} y2={Math.max(PAD.top - 6, youTop - 4)} stroke="var(--color-accent)" strokeWidth="1.5" />
           <text
             x={Math.min(Math.max(youX, 34), W - 34)}
             y={PAD.top - 13}
             textAnchor="middle"
-            className="fill-ink text-[11px] font-bold"
+            className="fill-star text-[11px] font-bold"
           >
             Du är här
           </text>
@@ -112,11 +112,11 @@ export function Histogram({ counts, score, simulated }: Props) {
         {Array.from({ length: columns }, (_, i) => i)
           .filter((i) => i % tickStep === 0)
           .map((i) => (
-            <text key={i} x={x(i) + barW / 2} y={baseline + 15} textAnchor="middle" className="fill-ink-soft text-[10px]">
+            <text key={i} x={x(i) + barW / 2} y={baseline + 15} textAnchor="middle" className="fill-dim text-[10px]">
               {i}
             </text>
           ))}
-        <text x={W / 2} y={H - 3} textAnchor="middle" className="fill-ink-soft text-[10px]">
+        <text x={W / 2} y={H - 3} textAnchor="middle" className="fill-dim text-[10px]">
           Antal överlevda frågor
         </text>
 
@@ -139,7 +139,7 @@ export function Histogram({ counts, score, simulated }: Props) {
 
       {shown !== null && (
         <div
-          className="pointer-events-none absolute top-0 rounded-lg bg-ink px-2.5 py-1.5 text-xs text-paper shadow-sm"
+          className="pointer-events-none absolute top-0 rounded-lg bg-star px-2.5 py-1.5 text-xs text-black shadow-sm"
           style={{
             left: `${Math.min(Math.max(((x(shown) + barW / 2) / W) * 100, 18), 82)}%`,
             transform: 'translateX(-50%)',
@@ -153,17 +153,17 @@ export function Histogram({ counts, score, simulated }: Props) {
       )}
 
       <details className="mt-2 text-sm">
-        <summary className="cursor-pointer text-ink-soft">Visa som tabell</summary>
+        <summary className="cursor-pointer text-dim">Visa som tabell</summary>
         <table className="mt-2 w-full text-left">
           <thead>
-            <tr className="text-ink-soft">
+            <tr className="text-dim">
               <th className="py-1 font-semibold">Överlevda frågor</th>
               <th className="py-1 text-right font-semibold">Andel spelare</th>
             </tr>
           </thead>
           <tbody>
             {counts.slice(0, columns).map((c, i) => (
-              <tr key={i} className={`border-t border-contour-soft ${i === score ? 'font-bold' : ''}`}>
+              <tr key={i} className={`border-t border-white/[0.07] ${i === score ? 'font-bold' : ''}`}>
                 <td className="py-1">
                   {i}
                   {i === score ? ' (du)' : ''}

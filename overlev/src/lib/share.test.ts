@@ -18,7 +18,7 @@ describe('delning', () => {
 
   it('bygger texten som ska kopieras', () => {
     const text = shareText({ gameNumber: 34, survived: 4, outcomes, died: true, betterThan: 73 });
-    expect(text).toBe('Överlev #34 – jag klarade 4 frågor ❤️\n🟩🟩🟨🟥💀\nBättre än 73 % · overlev.se');
+    expect(text).toBe('Fermi #34 – jag klarade 4 frågor ❤️\n🟩🟩🟨🟥💀\nBättre än 73 % · fermi.se');
   });
 
   it('skriver "fråga" i singular', () => {

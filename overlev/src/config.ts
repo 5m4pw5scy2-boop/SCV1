@@ -38,7 +38,7 @@ export const CONFIG: Config = {
 
   // ---------------------------------------------------------------- Tid
   /** Sekunder per fråga. */
-  sekunderPerFraga: 15,
+  sekunderPerFraga: 10,
   /** Antal frågor i dagens lista. */
   fragorPerDag: 40,
 
@@ -106,6 +106,6 @@ export const CONFIG: Config = {
     /** 🟨 om skadan är högst så här mycket, annars 🟥. */
     gulMax: 20,
     /** Adressen som står sist i delningstexten. */
-    sajt: 'overlev.se',
+    sajt: 'fermi.se',
   },
 };

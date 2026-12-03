@@ -1,6 +1,5 @@
 import { forwardRef, useImperativeHandle, useLayoutEffect, useRef } from 'react';
 import {
-  applyMultiplier,
   formatTyping,
   numberInWords,
   numberToInput,
@@ -15,26 +14,15 @@ interface Props {
   onSubmit: () => void;
   unit: string;
   disabled?: boolean;
-  /** Knappen som skickar svaret. Visas sist i raden med snabbknappar. */
-  submitButton?: React.ReactNode;
 }
 
 export interface NumberInputHandle {
   focus: () => void;
 }
 
-const QUICK: { label: string; mult: number }[] = [
-  { label: '×1 000', mult: 1e3 },
-  { label: '×1 miljon', mult: 1e6 },
-  { label: '×1 miljard', mult: 1e9 },
-];
-
-/**
- * Stort sifferfält med tusentalsavgränsare medan man skriver, och
- * snabbknappar för att multiplicera med tusen, miljon och miljard.
- */
+/** Stort, centrerat sifferfält med tusentalsavgränsare medan man skriver. */
 export const NumberInput = forwardRef<NumberInputHandle, Props>(function NumberInput(
-  { value, onChange, onSubmit, unit, disabled, submitButton },
+  { value, onChange, onSubmit, unit, disabled },
   ref,
 ) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -57,21 +45,14 @@ export const NumberInput = forwardRef<NumberInputHandle, Props>(function NumberI
     onChange(formatted);
   };
 
-  const multiply = (mult: number) => {
-    const next = applyMultiplier(parseNumber(value), mult);
-    caret.current = null;
-    onChange(numberToInput(next));
-    inputRef.current?.focus({ preventScroll: true });
-  };
-
   const parsed = parseNumber(value);
   const words = parsed !== null ? numberInWords(parsed) : null;
   const digits = value.replace(/\D/g, '').length;
-  const size = digits <= 7 ? 'text-[2.4rem]' : digits <= 10 ? 'text-[1.95rem]' : 'text-[1.55rem]';
+  const size = digits <= 7 ? 'text-[2.7rem]' : digits <= 10 ? 'text-[2.15rem]' : 'text-[1.7rem]';
 
   return (
-    <div className="space-y-2">
-      <label className="flex items-center gap-3 rounded-2xl border-[2.5px] border-ink bg-paper px-4 py-1 focus-within:border-course">
+    <div>
+      <label className="panel group block rounded-3xl px-4 pt-2 pb-3 transition-[border-color,box-shadow] duration-300 focus-within:border-accent/70 focus-within:shadow-[0_0_0_4px_rgb(79_140_255_/_0.14),0_10px_50px_-10px_rgb(79_140_255_/_0.5)]">
         <span className="sr-only">Ditt svar i {unit}</span>
         <input
           ref={inputRef}
@@ -84,7 +65,7 @@ export const NumberInput = forwardRef<NumberInputHandle, Props>(function NumberI
           disabled={disabled}
           placeholder="0"
           value={value}
-          className={`num-wide min-w-0 flex-1 bg-transparent py-1 outline-none placeholder:text-contour-soft ${size}`}
+          className={`num-wide block h-[3.6rem] w-full bg-transparent text-center caret-accent outline-none placeholder:text-white/15 ${size}`}
           onChange={(e) => handleChange(e.target.value, e.target.selectionStart)}
           onPaste={(e) => {
             const pasted = parseNumber(e.clipboardData.getData('text'));
@@ -101,26 +82,11 @@ export const NumberInput = forwardRef<NumberInputHandle, Props>(function NumberI
             }
           }}
         />
-        <span className="shrink-0 text-lg font-semibold text-ink-soft">{unit}</span>
+        <span className="block text-base font-semibold text-dim group-focus-within:text-accent">{unit}</span>
       </label>
-      <p className="h-4 text-sm leading-4 text-ink-soft" aria-live="polite">
-        {words ? `= ${words} ${unit}` : ''}
+      <p className="mt-2.5 min-h-5 text-center text-sm leading-5 text-dim" aria-live="polite">
+        {words ? `${words} ${unit}` : ''}
       </p>
-      <div className="grid grid-cols-[1fr_1fr_1fr_1.2fr] gap-1.5">
-        {QUICK.map((q) => (
-          <button
-            key={q.mult}
-            type="button"
-            disabled={disabled}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => multiply(q.mult)}
-            className="rounded-xl border-2 border-contour-soft bg-paper px-0.5 py-2.5 text-[0.85rem] leading-tight font-semibold text-contour active:bg-contour-soft"
-          >
-            {q.label}
-          </button>
-        ))}
-        {submitButton}
-      </div>
     </div>
   );
 });

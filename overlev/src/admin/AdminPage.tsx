@@ -48,7 +48,7 @@ export default function AdminPage() {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    document.title = 'Granska frågor – Överlev';
+    document.title = 'Granska frågor – Fermi';
     api<Snapshot>('/fragor').then(setData, (e) => setMessage(String(e)));
   }, []);
 
@@ -91,7 +91,7 @@ export default function AdminPage() {
       <header className="border-b-4 border-ink bg-open px-4 py-4 sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold">Överlev, bara i utvecklingsläge</p>
+            <p className="text-sm font-semibold">Fermi, bara i utvecklingsläge</p>
             <h1 className="num-wide text-3xl leading-none">Granska frågor</h1>
           </div>
           <dl className="grid grid-cols-3 gap-x-6 gap-y-1 text-sm">

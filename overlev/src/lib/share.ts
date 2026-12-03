@@ -21,7 +21,7 @@ export interface ShareInput {
 export function shareText(input: ShareInput, cfg: Config = CONFIG): string {
   const fragor = input.survived === 1 ? 'fråga' : 'frågor';
   const lines = [
-    `Överlev #${input.gameNumber} – jag klarade ${input.survived} ${fragor} ❤️`,
+    `Fermi #${input.gameNumber} – jag klarade ${input.survived} ${fragor} ❤️`,
     shareGrid(input.outcomes, input.died, cfg),
     input.betterThan === null
       ? cfg.delning.sajt

@@ -1,6 +1,6 @@
 import type { Outcome } from './damage';
 
-const PREFIX = 'overlev:v1:';
+const PREFIX = 'fermi:v1:';
 
 function read<T>(key: string): T | null {
   try {

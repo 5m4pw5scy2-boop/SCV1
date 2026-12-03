@@ -1,4 +1,4 @@
-# Överlev
+# Fermi
 
 Ett dagligt frågespel på svenska. Alla svar är tal. Du börjar med 100 liv och förlorar fler ju längre
 ifrån du gissar. Resultatet är hur många frågor du överlevde. Alla spelar samma 40 frågor varje dag.
@@ -20,6 +20,7 @@ utvecklingsläge). I utvecklingsläge går det att spela en annan dag med `?datu
 | `npm run dev` | Startar spelet och /admin lokalt |
 | `npm test` | Kör testerna (skada, dagens urval, sifferinmatning, simulering, delning och frågebanken) |
 | `npm run build` | Bygger den statiska sajten till `dist/` |
+| `npm run artefakt` | Bygger hela spelet till en enda fil, `dist-artefakt/index.html`, som går att öppna direkt eller publicera som artefakt |
 | `npm run bank` | Visar hur länge frågebanken räcker |
 | `npm run bank -- validera` | Kontrollerar alla frågor mot reglerna |
 | `npm run bank -- tabell --status väntar` | Granskningstabell i markdown |
@@ -94,7 +95,7 @@ from public.results group by datum order by datum desc;
 4. Under **Environment Variables**, lägg till `VITE_SUPABASE_URL` och `VITE_SUPABASE_ANON_KEY` (för
    Production och Preview). Hoppa över steget om du inte använder Supabase än.
 5. Klicka **Deploy**.
-6. Egen domän: **Settings → Domains**, lägg till till exempel `overlev.se` och lägg in de DNS-poster som
+6. Egen domän: **Settings → Domains**, lägg till till exempel `fermi.se` och lägg in de DNS-poster som
    Vercel visar hos din domänleverantör.
 
 Bra att veta:

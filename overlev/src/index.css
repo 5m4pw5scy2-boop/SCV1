@@ -1,15 +1,25 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/archivo/wdth.css';
 
-/* Färger från orienteringskartan. */
 @theme {
+  /* Spelet: svart rymd, kallt vitt och en blå signalfärg. */
+  --color-night: #000000;
+  --color-star: #eef2ff;
+  --color-dim: #8a93ad;
+  --color-line: #1f2638;
+  --color-accent: #4f8cff;
+  --color-hurt: #ff5a5a;
+  --color-good: #46e3b7;
+  --color-warn: #ffc857;
+
+  /* Granskningssidan /admin (ljus, bara i utvecklingsläge). */
   --color-paper: #ffffff;
-  --color-open: #ffc629; /* öppen mark */
+  --color-open: #ffc629;
   --color-open-soft: #fff1c4;
-  --color-open-deep: #b07800; /* gul text på vitt */
-  --color-course: #b0006f; /* banfärg */
+  --color-open-deep: #b07800;
+  --color-course: #b0006f;
   --color-course-soft: #f7d9ea;
-  --color-contour: #8a4a1c; /* höjdkurva */
+  --color-contour: #8a4a1c;
   --color-contour-soft: #e9d6c6;
   --color-forest: #2e8b3e;
   --color-forest-soft: #d5ecd6;
@@ -18,22 +28,47 @@
   --color-ink-soft: #6b5a4b;
 
   --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --animate-glow: glow 2.6s ease-in-out infinite;
+  --animate-urgent: urgent 0.5s ease-in-out infinite alternate;
+
+  @keyframes glow {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgb(79 140 255 / 0.55);
+    }
+    50% {
+      box-shadow: 0 0 0 6px rgb(79 140 255 / 0);
+    }
+  }
+  @keyframes urgent {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.45;
+    }
+  }
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    background: var(--color-paper);
-    color: var(--color-ink);
+    background: var(--color-night);
+    color: var(--color-star);
     font-family: var(--font-sans);
     font-feature-settings: 'tnum' 0;
+    color-scheme: dark;
   }
   body {
     min-height: 100dvh;
   }
+  ::selection {
+    background: rgb(79 140 255 / 0.4);
+  }
   :focus-visible {
-    outline: 3px solid var(--color-course);
-    outline-offset: 2px;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
   }
   button {
     cursor: pointer;
@@ -52,11 +87,16 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Snedstreck, som "sank mark" på kartan: används för den simulerade kurvan. */
-@utility hatch {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    var(--color-contour) 0 2px,
-    transparent 2px 6px
-  );
+/* Ytor ovanpå stjärnhimlen: nästan genomskinliga, med en tunn kant. */
+@utility panel {
+  background: rgb(238 242 255 / 0.035);
+  border: 1px solid rgb(238 242 255 / 0.09);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+@utility glow-accent {
+  box-shadow:
+    0 0 0 1px rgb(79 140 255 / 0.6),
+    0 8px 32px -6px rgb(79 140 255 / 0.55);
 }

@@ -1,9 +1,9 @@
 ---
-description: Fyll på Överlevs frågebank med nya frågor (med källor) som väntar på granskning
+description: Fyll på Fermis frågebank med nya frågor (med källor) som väntar på granskning
 argument-hint: "[antal, standard 100]"
 ---
 
-Fyll på frågebanken för spelet Överlev (mappen `overlev/`). Antal nya frågor: $ARGUMENTS (om inget anges: 100).
+Fyll på frågebanken för spelet Fermi (mappen `overlev/`). Antal nya frågor: $ARGUMENTS (om inget anges: 100).
 Skriv till användaren på svenska.
 
 ## 1. Läget just nu
