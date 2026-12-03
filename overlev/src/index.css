@@ -1,0 +1,62 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+
+/* Färger från orienteringskartan. */
+@theme {
+  --color-paper: #ffffff;
+  --color-open: #ffc629; /* öppen mark */
+  --color-open-soft: #fff1c4;
+  --color-open-deep: #b07800; /* gul text på vitt */
+  --color-course: #b0006f; /* banfärg */
+  --color-course-soft: #f7d9ea;
+  --color-contour: #8a4a1c; /* höjdkurva */
+  --color-contour-soft: #e9d6c6;
+  --color-forest: #2e8b3e;
+  --color-forest-soft: #d5ecd6;
+  --color-danger: #c8261e;
+  --color-ink: #22160c;
+  --color-ink-soft: #6b5a4b;
+
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: 'tnum' 0;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-course);
+    outline-offset: 2px;
+  }
+  button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@utility num-wide {
+  font-stretch: 125%;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@utility num-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Snedstreck, som "sank mark" på kartan: används för den simulerade kurvan. */
+@utility hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-contour) 0 2px,
+    transparent 2px 6px
+  );
+}
