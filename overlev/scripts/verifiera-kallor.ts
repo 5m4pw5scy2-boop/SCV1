@@ -10,6 +10,10 @@
  * upp i flera format (42195, 42 195, 42,195, 13,8 miljarder, "sex" …).
  * "SAKNAS" betyder inte att svaret är fel, bara att det måste kontrolleras för hand
  * (sidan kan till exempel ange ett intervall eller räkna i en annan enhet).
+ *
+ * Frågor som har kontrollerats för hand står i scripts/kontrollerat-for-hand.json
+ * med ett citat från källan. De räknas som klara så länge svar och källa är
+ * oförändrade. Ändras svaret eller källan måste de kontrolleras igen.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,6 +23,14 @@ import type { Question } from '../src/lib/types';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cacheDir = join(root, 'node_modules/.cache/overlev-kallor');
+const handFile = join(root, 'scripts/kontrollerat-for-hand.json');
+
+interface HandCheck {
+  svar: number;
+  kalla: string;
+  citat: string;
+  notering?: string;
+}
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -166,10 +178,16 @@ async function main() {
     }),
   );
   results.sort((a, b) => (a.q.id < b.q.id ? -1 : 1));
+  const hand: Record<string, HandCheck> = existsSync(handFile) ? JSON.parse(readFileSync(handFile, 'utf8')) : {};
   let unsure = 0;
+  let byHand = 0;
   for (const { q, match, fetched } of results) {
+    const h = hand[q.id];
     if (match && (match.score > 0 || q.svar >= 1000)) {
       if (!process.argv.includes('--tyst')) console.log(`OK      ${q.id}  ${q.svar}  …${match.snippet}…`);
+    } else if (h && h.svar === q.svar && h.kalla === q.kalla) {
+      byHand++;
+      if (!process.argv.includes('--tyst')) console.log(`HAND    ${q.id}  ${q.svar}  …${h.citat}…${h.notering ? `  (${h.notering})` : ''}`);
     } else if (match) {
       unsure++;
       console.log(`OSÄKER  ${q.id}  ${q.svar} ${q.enhet}  ${q.fraga}\n        …${match.snippet}…\n        ${q.kalla}`);
@@ -179,7 +197,9 @@ async function main() {
     }
   }
   if (unsure) console.log(`\n${unsure} osäkra: talet finns på sidan men inte nära orden i frågan.`);
-  console.log(`${results.length - missing - unsure} av ${results.length} hittades i rätt sammanhang på källsidan.`);
+  console.log(`${results.length - missing - unsure - byHand} av ${results.length} hittades i rätt sammanhang på källsidan.`);
+  if (byHand) console.log(`${byHand} är kontrollerade för hand (scripts/kontrollerat-for-hand.json).`);
+  if (missing) console.log(`${missing} saknas eller gick inte att nå.`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
