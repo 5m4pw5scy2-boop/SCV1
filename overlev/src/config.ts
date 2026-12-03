@@ -90,12 +90,13 @@ export const CONFIG: Config = {
     /**
      * Spridning (standardavvikelse i log10) i gissningarna per svårighetsgrad.
      * 0,30 betyder att en typisk gissning ligger ungefär en faktor 2 fel.
+     * Med de här värdena överlever en typisk simulerad spelare runt 10 frågor.
      */
-    sigmaPerSvarighet: { 1: 0.16, 2: 0.26, 3: 0.36, 4: 0.46, 5: 0.56 },
+    sigmaPerSvarighet: { 1: 0.3, 2: 0.42, 3: 0.55, 4: 0.68, 5: 0.8 },
     /** Hur mycket spelarnas skicklighet varierar (log-normal multiplikator på sigma). */
-    skicklighetsSpridning: 0.3,
+    skicklighetsSpridning: 0.35,
     /** Andel frågor där en simulerad spelare inte hinner svara. */
-    tidSlutAndel: 0.02,
+    tidSlutAndel: 0.03,
   },
 
   // ---------------------------------------------------------- Delning

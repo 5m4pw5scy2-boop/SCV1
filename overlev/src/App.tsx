@@ -1,16 +1,18 @@
 import { MotionConfig } from 'framer-motion';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Course } from './components/Course';
 import { EndScreen } from './components/EndScreen';
 import { LifeBar } from './components/LifeBar';
 import { QuestionScreen } from './components/QuestionScreen';
 import { RevealScreen } from './components/RevealScreen';
 import { StartScreen } from './components/StartScreen';
-import { useGame } from './game/useGame';
+import { averageError, survivedCount, useGame } from './game/useGame';
 import { BANK, HISTORY } from './lib/bank';
 import { gameNumber as getGameNumber, getDailyQuestions } from './lib/daily';
 import { severity } from './lib/damage';
 import { isValidDate, stockholmDate } from './lib/date';
+import { getDeviceId } from './lib/storage';
+import { submitResult, supabaseEnabled } from './lib/supabase';
 
 /** I dev-läge går det att testa andra datum med ?datum=ÅÅÅÅ-MM-DD. */
 function initialDate(): string {
@@ -25,7 +27,33 @@ export default function App() {
   const [date, setDate] = useState(initialDate);
   const questions = useMemo(() => getDailyQuestions(date, BANK, HISTORY), [date]);
   const number = getGameNumber(date);
-  const { state, start, answer, next } = useGame(date, questions);
+  const { state, start, answer, next, markSubmitted } = useGame(date, questions);
+
+  // Skicka resultatet anonymt när spelet är slut (en gång per dag och enhet).
+  // Misslyckas det försöker spelet igen nästa gång sidan öppnas.
+  const [attempted, setAttempted] = useState(false);
+  const pending = state?.phase === 'done' && !state.submitted;
+  useEffect(() => {
+    if (!pending || !state) return;
+    if (!supabaseEnabled) {
+      setAttempted(true);
+      return;
+    }
+    let cancelled = false;
+    submitResult({
+      datum: state.date,
+      enhets_id: getDeviceId(),
+      overlevda: survivedCount(state),
+      snittfel: averageError(state),
+    }).then((ok) => {
+      if (cancelled) return;
+      if (ok) markSubmitted();
+      setAttempted(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pending, state, markSubmitted]);
 
   const onNewDay = useCallback(() => setDate(stockholmDate()), []);
 
@@ -44,7 +72,15 @@ export default function App() {
   const died = state.lives <= 0;
 
   if (state.phase === 'done') {
-    content = <EndScreen state={state} questions={questions} gameNumber={number} onNewDay={onNewDay} />;
+    content = (
+      <EndScreen
+        state={state}
+        questions={questions}
+        gameNumber={number}
+        resultSent={state.submitted || attempted}
+        onNewDay={onNewDay}
+      />
+    );
   } else if (state.phase === 'reveal' && current && lastRecord) {
     content = (
       <RevealScreen
